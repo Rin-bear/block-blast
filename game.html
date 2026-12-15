@@ -19,14 +19,14 @@ html.playing,html.playing body{overflow:hidden;overscroll-behavior:none}
 <p class="hint">手機：按住綠色飛機拖曳　｜　電腦：WASD 或方向鍵</p>
 </main><script>
 'use strict';
-const cfg={health:10,healthUp:5,attackUp:1,baseSpeed:220,speedUp:28,shotSpeed:560,shotInterval:.34,enemySpeed:94,enemyTierSeconds:13,spawnStart:.94,spawnMin:.24,spawnRamp:.012,invincible:.32,skills:[['血量增加','初始血量 +5'],['攻擊提升','初始攻擊 +1'],['速度提升','初始移速 +28']]};
+const cfg={health:10,healthUp:5,attackUp:1,baseSpeed:220,speedUp:28,shotSpeed:560,shotInterval:.34,enemySpeed:94,enemyTierSeconds:13,spawnStart:.94,spawnMin:.24,spawnRamp:.012,invincible:.32,skills:[['血量增加','初始血量 +5'],['攻擊提升','初始攻擊 +1'],['速度提升','初始移速 +28'],['多重射擊','每輪齊射的子彈數 +1']]};
 const $=id=>document.getElementById(id), canvas=$('field'), ctx=canvas.getContext('2d'), W=canvas.width,H=canvas.height;
 const map={w:'up',a:'left',s:'down',d:'right',arrowup:'up',arrowleft:'left',arrowdown:'down',arrowright:'right'};
 const keys=new Set();
 let drag=null;
 const storageKey='block-blast-upgrades-v1';
-let levels=[0,0,0];
-try{const x=JSON.parse(localStorage.getItem(storageKey));if(Array.isArray(x)&&x.length===3&&x.every(n=>Number.isSafeInteger(n)&&n>=0))levels=x}catch{}
+let levels=[0,0,0,0];
+try{const x=JSON.parse(localStorage.getItem(storageKey));if(Array.isArray(x)&&(x.length===3||x.length===4)&&x.every(n=>Number.isSafeInteger(n)&&n>=0))levels=[x[0],x[1],x[2],x[3]??0]}catch{}
 const stars=Array.from({length:115},(_,i)=>[(i*197+37)%W,(i*i*53+83)%H,i%7===0?3:1]);
 let mode='ready', p, enemies, bullets, sparks, elapsed, score, nextSpawn, fire, last=0;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -95,7 +95,13 @@ function step(dt){
  fire-=dt;
  if(fire<=0&&enemies.length){
   let target=null,best=Infinity;for(const e of enemies){const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<best){best=d;target=e}}
-  const a=Math.atan2(target.y-p.y,target.x-p.x);bullets.push({x:p.x,y:p.y,vx:Math.cos(a)*cfg.shotSpeed,vy:Math.sin(a)*cfg.shotSpeed});fire=cfg.shotInterval;
+  const aim=Math.atan2(target.y-p.y,target.x-p.x), count=1+levels[3];
+  const spacing=count>1?Math.min(.18,1.4/(count-1)):0;
+  for(let i=0;i<count;i++){
+   const a=aim+(i-(count-1)/2)*spacing;
+   bullets.push({x:p.x,y:p.y,vx:Math.cos(a)*cfg.shotSpeed,vy:Math.sin(a)*cfg.shotSpeed});
+  }
+  fire=cfg.shotInterval;
  }
  for(const e of enemies){const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;e.x+=dx/d*e.speed*dt;e.y+=dy/d*e.speed*dt;e.hit-=dt}
  for(const b of bullets){
