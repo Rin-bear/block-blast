@@ -6,6 +6,8 @@
 <title>方塊消除｜像素生存射擊</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#080e1c;color:#ecfaff;font:16px system-ui,sans-serif}main{width:min(100%,826px);margin:auto;padding:12px}header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}h1{margin:0;font-size:clamp(23px,5vw,36px)}.tag{color:#79f9db;font: bold 12px monospace;letter-spacing:.1em}.hud{display:flex;justify-content:space-between;gap:8px;background:#15233c;padding:9px 12px;border-radius:8px 8px 0 0;font-variant-numeric:tabular-nums}.hud span:first-child{color:#ffacbe}.stage{position:relative;border:1px solid #294666;overflow:hidden}canvas{display:block;width:100%;height:auto;image-rendering:pixelated}.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#050a17dc;padding:6px}.overlay[hidden], [hidden]{display:none}.panel{width:min(100%,440px);padding:10px;text-align:center}.panel h2,.panel p{margin:0 0 9px}.panel h2{font-size:clamp(19px,5vw,35px)}.panel p,.hint{color:#b0c6df;font-size:14px}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.choices button{min-width:0;padding:5px 2px;font-size:clamp(12px,3.4vw,16px)}.choices small{display:block}button{background:#83f6d8;color:#071924;border:1px solid transparent;border-radius:8px;min-height:44px;padding:8px 17px;font:inherit;font-weight:750;cursor:pointer}button:focus-visible{outline:3px solid #ffd279;outline-offset:2px}button:active{background:#a9ffe9;color:#071924}canvas{touch-action:none;user-select:none}.hint{text-align:center;margin:9px 0}
+.stage{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html.playing,html.playing body{overflow:hidden;overscroll-behavior:none}
 </style>
 </head>
 <body><main>
@@ -39,9 +41,9 @@ function hud(){
  const s=Math.floor(elapsed);$('time').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 }
 function clearInput(){keys.clear();drag=null}
-function play(){clearInput();reset();mode='play';last=performance.now();$('overlay').hidden=true}
+function play(){clearInput();reset();mode='play';document.documentElement.classList.add('playing');last=performance.now();$('overlay').hidden=true}
 function end(){
- mode='over';clearInput();$('overlay').hidden=false;$('start').hidden=true;$('choices').hidden=false;
+ mode='over';document.documentElement.classList.remove('playing');clearInput();$('overlay').hidden=false;$('start').hidden=true;$('choices').hidden=false;
  $('title').textContent='本輪結束';$('info').textContent='存活 '+Math.floor(elapsed)+' 秒，擊落 '+score+' 架。選一項技能再玩一次！';
  $('choices').replaceChildren(...cfg.skills.map(([name,desc],i)=>{
   const b=document.createElement('button'), small=document.createElement('small');
@@ -56,6 +58,11 @@ window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(mode==='pla
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',clearInput);
 document.addEventListener('visibilitychange',()=>{clearInput();last=performance.now()});
+// Cancel native gestures in the playfield, including WebViews that ignore touch-action.
+const stage=canvas.parentElement;
+function blockNativeGesture(e){if(mode==='play'&&e.cancelable)e.preventDefault()}
+for(const type of ['touchstart','touchmove'])stage.addEventListener(type,blockNativeGesture,{passive:false});
+for(const type of ['contextmenu','dragstart'])stage.addEventListener(type,blockNativeGesture);
 function touchPosition(e){
  const r=canvas.getBoundingClientRect();
  return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height,r};
