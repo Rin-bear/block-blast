@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>方塊消除｜像素生存射擊</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#080e1c;color:#ecfaff;font:16px system-ui,sans-serif}main{width:min(100%,826px);margin:auto;padding:12px}header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}h1{margin:0;font-size:clamp(23px,5vw,36px)}.tag{color:#79f9db;font: bold 12px monospace;letter-spacing:.1em}.hud{display:flex;justify-content:space-between;gap:8px;background:#15233c;padding:9px 12px;border-radius:8px 8px 0 0;font-variant-numeric:tabular-nums}.hud span:first-child{color:#ffacbe}.stage{position:relative;border:1px solid #294666;overflow:hidden}canvas{display:block;width:100%;height:auto;image-rendering:pixelated}.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#050a17dc;padding:6px}.overlay[hidden], [hidden]{display:none}.panel{width:min(100%,440px);padding:10px;text-align:center}.panel h2,.panel p{margin:0 0 9px}.panel h2{font-size:clamp(19px,5vw,35px)}.panel p,.hint{color:#b0c6df;font-size:14px}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.choices button{min-width:0;padding:5px 2px;font-size:clamp(12px,3.4vw,16px)}.choices small{display:block}button{background:#83f6d8;color:#071924;border:1px solid transparent;border-radius:8px;min-height:44px;padding:8px 17px;font:inherit;font-weight:750;cursor:pointer}button:focus-visible{outline:3px solid #ffd279;outline-offset:2px}button:active{background:#a9ffe9;color:#071924}canvas{touch-action:none;user-select:none}.hint{text-align:center;margin:9px 0}
+*{box-sizing:border-box}body{margin:0;background:#080e1c;color:#ecfaff;font:16px system-ui,sans-serif}main{width:100%;height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}h1{margin:0;font-size:clamp(23px,5vw,36px)}.tag{color:#79f9db;font: bold 12px monospace;letter-spacing:.1em}.hud{display:flex;justify-content:space-between;gap:8px;background:#15233c;padding:9px 12px;border-radius:8px 8px 0 0;font-variant-numeric:tabular-nums}.hud span:first-child{color:#ffacbe}.stage{position:relative;border:1px solid #294666;overflow:hidden}canvas{display:block;width:100%;height:100%;image-rendering:pixelated}.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#050a17dc;padding:6px}.overlay[hidden], [hidden]{display:none}.panel{width:min(100%,440px);padding:10px;text-align:center}.panel h2,.panel p{margin:0 0 9px}.panel h2{font-size:clamp(19px,5vw,35px)}.panel p,.hint{color:#b0c6df;font-size:14px}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.choices button{min-width:0;padding:5px 2px;font-size:clamp(12px,3.4vw,16px)}.choices small{display:block}button{background:#83f6d8;color:#071924;border:1px solid transparent;border-radius:8px;min-height:44px;padding:8px 17px;font:inherit;font-weight:750;cursor:pointer}button:focus-visible{outline:3px solid #ffd279;outline-offset:2px}button:active{background:#a9ffe9;color:#071924}canvas{touch-action:none;user-select:none}.hint{text-align:center;margin:9px 0}
 .overlay{overflow:auto;align-items:safe center}.difficulty{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 8px;font-size:14px}.difficulty[hidden]{display:none}.difficulty select{min-height:44px;max-width:75%;border:1px solid #4e6d88;border-radius:8px;background:#15233c;color:#ecfaff;padding:4px;font:inherit}
 .stage{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 html.playing .stage{touch-action:none}
@@ -15,7 +15,7 @@ html.playing,html.playing body{overflow:hidden;overscroll-behavior:none}
 <body><main>
 <header><h1>方塊消除</h1><span class="tag">BLOCK BLAST</span></header>
 <div class="hud"><span id="life">血量 10 / 10</span><span id="kills">擊落 0</span><span id="time">00:00</span></div>
-<div class="stage"><canvas id="field" width="800" height="600" aria-label="800×600 遊戲區"></canvas>
+<div class="stage"><canvas id="field" width="800" height="600" aria-label="遊戲區"></canvas>
 <div class="overlay" id="overlay"><div class="panel"><h2 id="title">準備起飛</h2><p id="info">移動躲避敵機，飛機會自動朝最近的敵機開火。</p><button id="start" type="button">開始遊戲</button><label class="difficulty" id="difficulty-row" hidden>下輪難度 <select id="difficulty"><option value="0">原本難度（出場量 ×1）</option></select></label><div class="choices" id="choices" hidden></div></div></div>
 </div>
 <p class="hint">手機：按住綠色飛機拖曳　｜　電腦：WASD 或方向鍵</p>
@@ -24,7 +24,8 @@ html.playing,html.playing body{overflow:hidden;overscroll-behavior:none}
 const cfg={health:10,healthUp:5,attackUp:1,baseSpeed:220,speedUp:28,shotSpeed:560,shotInterval:.34,enemySpeed:94,enemyTierSeconds:13,spawnStart:.94,spawnMin:.24,spawnRamp:.012,invincible:.32,skills:[['血量增加','初始血量 +5'],['攻擊提升','初始攻擊 +1'],['速度提升','初始移速 +28'],['多重射擊','每輪齊射的子彈數 +1']]};
 const maxDifficulty=10, maxEnemies=320;
 let difficultyLevel=0;
-const $=id=>document.getElementById(id), canvas=$('field'), ctx=canvas.getContext('2d'), W=canvas.width,H=canvas.height;
+const $=id=>document.getElementById(id), canvas=$('field'), ctx=canvas.getContext('2d');
+let W=800,H=600;
 for(let i=1;i<=maxDifficulty;i++){
  const option=document.createElement('option');
  option.value=String(i);option.textContent='難度 '+i+'（每波最多 '+(2*i)+' 架）';
@@ -36,7 +37,7 @@ let drag=null;
 const storageKey='block-blast-upgrades-v1';
 let levels=[0,0,0,0];
 try{const x=JSON.parse(localStorage.getItem(storageKey));if(Array.isArray(x)&&(x.length===3||x.length===4)&&x.every(n=>Number.isSafeInteger(n)&&n>=0))levels=[x[0],x[1],x[2],x[3]??0]}catch{}
-const stars=Array.from({length:115},(_,i)=>[(i*197+37)%W,(i*i*53+83)%H,i%7===0?3:1]);
+const stars=Array.from({length:115},(_,i)=>[(i*197+37)%800/800,(i*i*53+83)%600/600,i%7===0?3:1]);
 let mode='ready', p, enemies, bullets, sparks, elapsed, score, nextSpawn, fire, last=0;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 function reset(){
@@ -144,7 +145,7 @@ function ship(x,y,shape,color,center){
 function draw(){
  ctx.fillStyle='#0a1429';ctx.fillRect(0,0,W,H);
  ctx.fillStyle='#172744';for(let x=0;x<W;x+=40)ctx.fillRect(x,0,1,H);for(let y=0;y<H;y+=40)ctx.fillRect(0,y,W,1);
- ctx.fillStyle='#486086';for(const [x,y,n] of stars)ctx.fillRect(x,y,n,n);
+ ctx.fillStyle='#486086';for(const [x,y,n] of stars)ctx.fillRect(Math.floor(x*W),Math.floor(y*H),n,n);
  for(const s of sparks){ctx.globalAlpha=s.t/.29;ctx.fillStyle=s.color;ctx.fillRect(s.x,s.y,4,4)}ctx.globalAlpha=1;
  ctx.fillStyle='#ffe394';for(const b of bullets)ctx.fillRect(b.x-3,b.y-3,6,6);
  for(const e of enemies){
@@ -154,5 +155,21 @@ function draw(){
  if(p.shield<=0||Math.floor(p.shield*28)%2===0)ship(p.x,p.y,up,'#51eacb','#d5fff7');
 }
 function frame(now){const dt=clamp((now-last)/1000,0,.035);last=now;if(mode==='play'&&!document.hidden)step(dt);draw();requestAnimationFrame(frame)}
-reset();requestAnimationFrame(frame);
+function resizeField(){
+ const width=stage.clientWidth,height=stage.clientHeight;
+ if(!width||!height||(width===canvas.width&&height===canvas.height))return;
+ const scale=Math.min(Math.sqrt(width*height/(800*600)),width/360,height/360);
+ const prevW=W,prevH=H;
+ W=width/scale;H=height/scale;
+ canvas.width=width;canvas.height=height;
+ ctx.setTransform(scale,0,0,scale,0,0);
+ drag=null;
+ if(p){
+  for(const item of [p,...enemies,...bullets,...sparks]){item.x*=W/prevW;item.y*=H/prevH}
+  p.x=clamp(p.x,19,W-19);p.y=clamp(p.y,15,H-15);
+ }
+}
+resizeField();reset();
+new ResizeObserver(resizeField).observe(stage);
+requestAnimationFrame(frame);
 </script></body></html>
