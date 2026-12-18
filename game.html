@@ -97,8 +97,10 @@ function step(dt){
   let target=null,best=Infinity;for(const e of enemies){const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<best){best=d;target=e}}
   const aim=Math.atan2(target.y-p.y,target.x-p.x), count=1+levels[3];
   const spacing=count>1?Math.min(.18,1.4/(count-1)):0;
+  // Anchor one shot on the target, even when an even volley has no middle slot.
+  const center=Math.floor((count-1)/2);
   for(let i=0;i<count;i++){
-   const a=aim+(i-(count-1)/2)*spacing;
+   const a=aim+(i-center)*spacing;
    bullets.push({x:p.x,y:p.y,vx:Math.cos(a)*cfg.shotSpeed,vy:Math.sin(a)*cfg.shotSpeed});
   }
   fire=cfg.shotInterval;
